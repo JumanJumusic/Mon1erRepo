@@ -1,0 +1,705 @@
+<title>Zachary Immo Empire</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout : tableau de bord nocturne façon riad, bandeau zellige en tête, onglets, cartes de biens en grille. Thème sombre unique, assumé. */
+:root {
+  --night: #12163a;
+  --night-2: #1b2150;
+  --night-3: #252c66;
+  --line: #343c80;
+  --sand: #f1e8d8;
+  --sand-dim: #b9b3c9;
+  --majorelle: #4a6cf0;
+  --saffron: #f2b53b;
+  --mint: #4cc495;
+  --rose: #ec5b7f;
+  --font-display: "Reem Kufi", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--night); color: var(--sand); }
+body { font-family: var(--font-body); font-size: 15px; line-height: 1.45; margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+
+.hero {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 18px);
+  padding-bottom: 14px;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 38%, rgba(18,22,58,.65) 39%) 0 0/44px 44px,
+    conic-gradient(from 45deg, var(--majorelle) 0 25%, var(--night-3) 0 50%, var(--majorelle) 0 75%, var(--night-3) 0) 0 0/22px 22px;
+  border-bottom: 3px solid var(--saffron);
+}
+.hero-inner { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; background: rgba(18,22,58,.88); padding: 12px 16px; border-radius: 4px 4px 0 0; }
+.brand h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.6rem, 4vw, 2.3rem); margin: 0; letter-spacing: .01em; color: var(--saffron); text-wrap: balance; }
+.brand .co { color: var(--sand-dim); font-size: .95rem; }
+.brand .co input { background: transparent; border: 0; border-bottom: 1px dashed var(--line); color: var(--sand); width: 15em; max-width: 100%; padding: 0 2px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px; background: var(--line); border-radius: 0 0 4px 4px; overflow: hidden; }
+.stat { background: rgba(27,33,80,.95); padding: 10px 14px; min-width: 0; }
+.stat .k { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--sand-dim); }
+.stat .v { font-family: var(--font-display); font-size: 1.25rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v.neg { color: var(--rose); } .v.pos { color: var(--mint); } .v.gold { color: var(--saffron); }
+.repbar { height: 5px; background: var(--night); border-radius: 3px; margin-top: 4px; overflow: hidden; }
+.repbar i { display: block; height: 100%; background: var(--saffron); }
+
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 16px 0 12px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.tab { background: var(--night-2); border: 1px solid var(--line); padding: 8px 14px; border-radius: 3px; cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--sand); color: var(--night); border-color: var(--sand); font-weight: 600; }
+.btn { background: var(--night-3); border: 1px solid var(--line); padding: 8px 14px; border-radius: 3px; cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--majorelle); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--saffron); color: var(--night); border-color: var(--saffron); font-weight: 700; }
+.btn.party { background: var(--rose); color: #fff; border-color: var(--rose); font-weight: 700; }
+.btn.small { padding: 4px 10px; font-size: .85rem; }
+.btn:focus-visible, .tab:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--saffron); outline-offset: 2px; }
+.next { font-size: 1.05rem; padding: 10px 20px; }
+
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 18px 0 10px; color: var(--sand); }
+h3 { font-size: 1rem; margin: 0 0 4px; }
+.muted { color: var(--sand-dim); font-size: .9rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card { background: var(--night-2); border: 1px solid var(--line); border-radius: 4px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card .row { display: flex; justify-content: space-between; gap: 8px; font-size: .9rem; }
+.card .row span:last-child { font-variant-numeric: tabular-nums; text-align: right; }
+.card .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+.chip { display: inline-block; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 2px; background: var(--night-3); color: var(--sand-dim); border: 1px solid var(--line); }
+.chip.be { color: var(--saffron); border-color: rgba(242,181,59,.5); }
+.chip.venue { color: var(--rose); border-color: rgba(236,91,127,.5); }
+.chip.deal { color: var(--mint); border-color: rgba(76,196,149,.5); }
+.progress { height: 6px; background: var(--night); border-radius: 3px; overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--majorelle); }
+
+.panel { background: var(--night-2); border: 1px solid var(--line); border-radius: 4px; padding: 16px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.opt:first-of-type { border-top: 0; }
+.opt input { margin-top: 3px; accent-color: var(--saffron); }
+.opt .t { flex: 1; min-width: 0; }
+.opt .p { font-variant-numeric: tabular-nums; color: var(--sand-dim); white-space: nowrap; }
+.meter { height: 12px; background: var(--night); border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+.meter i { display: block; height: 100%; transition: width .25s; }
+select, input[type="number"] { background: var(--night); border: 1px solid var(--line); border-radius: 3px; padding: 6px 8px; }
+input[type="range"] { width: 100%; accent-color: var(--saffron); }
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+th { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--sand-dim); font-weight: 600; }
+td.num, th.num { text-align: right; }
+tr.me td { color: var(--saffron); font-weight: 700; }
+.tablewrap { overflow-x: auto; }
+
+.log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.log li { background: var(--night-2); border-left: 3px solid var(--line); padding: 8px 12px; border-radius: 0 3px 3px 0; font-size: .92rem; }
+.log li.good { border-left-color: var(--mint); } .log li.bad { border-left-color: var(--rose); } .log li.party { border-left-color: var(--saffron); }
+.log .m { color: var(--sand-dim); font-size: .78rem; margin-right: 6px; }
+
+.modal-bg { position: fixed; inset: 0; background: rgba(8,10,30,.78); display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); z-index: 50; }
+.modal { background: var(--night-2); border: 2px solid var(--saffron); border-radius: 6px; max-width: 520px; width: 100%; padding: 22px; max-height: 100%; overflow: auto; }
+.modal h2 { margin-top: 0; color: var(--saffron); }
+.modal.bad { border-color: var(--rose); } .modal.bad h2 { color: var(--rose); }
+.modal ul { padding-left: 18px; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--sand); color: var(--night); padding: 10px 16px; border-radius: 4px; font-weight: 600; z-index: 60; max-width: calc(100% - 32px); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="brand">
+      <h1>Zachary Immo Empire</h1>
+      <span class="co">Société : <input id="coname" aria-label="Nom de la société" maxlength="40"></span>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="bar">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <button class="btn primary next" id="nextBtn">Mois suivant ▸</button>
+  </div>
+  <section id="view"></section>
+</main>
+<div id="modalRoot"></div>
+
+<script>
+(() => {
+"use strict";
+
+// ---------- Données ----------
+const MONTHS = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+
+const CITIES = {
+  "Casablanca": { mult: 1.30, tour: 0.9, country: "MA" },
+  "Rabat":      { mult: 1.15, tour: 0.9, country: "MA" },
+  "Marrakech":  { mult: 1.20, tour: 1.35, country: "MA" },
+  "Tanger":     { mult: 1.10, tour: 1.1, country: "MA" },
+  "Agadir":     { mult: 0.95, tour: 1.2, country: "MA" },
+  "Fès":        { mult: 0.80, tour: 1.1, country: "MA" },
+  "Essaouira":  { mult: 0.85, tour: 1.25, country: "MA" },
+  "Dakhla":     { mult: 0.70, tour: 1.15, country: "MA" },
+  "Bruxelles":  { mult: 1.00, tour: 1.0, country: "BE" },
+  "Liège":      { mult: 1.00, tour: 1.0, country: "BE" },
+  "Anvers":     { mult: 1.00, tour: 1.0, country: "BE" },
+};
+const MA_CITIES = Object.keys(CITIES).filter(c => CITIES[c].country === "MA");
+
+// Biens existants à acheter (yield = loyer mensuel en part de la valeur)
+const TYPES = {
+  appart: { name: "Appartement", base: 900000, yield: 0.0060, venue: false, neighbors: 0 },
+  riad:   { name: "Riad", base: 2600000, yield: 0.0075, venue: true, neighbors: 0.85, cities: ["Marrakech","Fès","Essaouira","Rabat","Tanger"] },
+  villa:  { name: "Villa", base: 4200000, yield: 0.0050, venue: true, neighbors: 0.35 },
+  local:  { name: "Local commercial", base: 1500000, yield: 0.0070, venue: false, neighbors: 0 },
+};
+// Projets de promotion (coût total, durée en mois, valeur à livraison, réputation exigée)
+const PROJECTS = {
+  lotissement: { name: "Lotissement de villas", cost: 9000000, months: 6, value: 13500000, yield: 0.0050, rep: 20, venue: true, neighbors: 0.25 },
+  immeuble:    { name: "Immeuble résidentiel", cost: 14000000, months: 8, value: 21500000, yield: 0.0060, rep: 30 },
+  residence:   { name: "Résidence touristique", cost: 32000000, months: 12, value: 50000000, yield: 0.0072, rep: 50, cities: ["Marrakech","Agadir","Essaouira","Tanger","Dakhla"] },
+  mall:        { name: "Centre commercial", cost: 60000000, months: 16, value: 95000000, yield: 0.0065, rep: 65, cities: ["Casablanca","Rabat","Tanger","Marrakech"] },
+  tour:        { name: "Tour de bureaux", cost: 110000000, months: 22, value: 180000000, yield: 0.0060, rep: 80, cities: ["Casablanca"] },
+};
+
+const COMPETITORS = [
+  { name: "Groupe Atlas Bâti", worth: 48000000, g: 0.011 },
+  { name: "Sahara Développement", worth: 34000000, g: 0.012 },
+  { name: "Médina Promotions", worth: 21000000, g: 0.013 },
+  { name: "Océan Immo Agadir", worth: 13000000, g: 0.012 },
+];
+
+const SHOWS = [
+  { id: "ventre", name: "Danseuses du ventre", fun: 30, noise: 14, vis: 6, cost: 25000 },
+  { id: "gnaoua", name: "Troupe gnaoua (guembri et qraqeb)", fun: 26, noise: 24, vis: 4, cost: 20000 },
+  { id: "chaabi", name: "Orchestre chaabi et chanteuse", fun: 28, noise: 26, vis: 8, cost: 35000 },
+  { id: "flamenco", name: "Danseuses de flamenco", fun: 24, noise: 16, vis: 5, cost: 28000 },
+  { id: "dj", name: "DJ électro et jeux de lumière", fun: 30, noise: 34, vis: 12, cost: 30000 },
+  { id: "feu", name: "Cracheurs de feu", fun: 20, noise: 8, vis: 18, cost: 15000 },
+  { id: "mechoui", name: "Méchoui, pastilla et thé à la menthe", fun: 14, noise: 0, vis: 0, cost: 18000 },
+];
+const COVERS = [
+  { id: "secu", name: "Agents de sécurité à l'entrée", risk: 14, cost: 20000 },
+  { id: "inso", name: "Insonorisation temporaire", risk: 18, cost: 40000 },
+  { id: "parking", name: "Parking déporté et navettes", risk: 10, cost: 12000 },
+  { id: "phones", name: "Téléphones déposés à l'entrée", risk: 14, cost: 6000 },
+  { id: "voisins", name: "Plateaux de cornes de gazelle aux voisins", risk: 9, cost: 5000 },
+  { id: "deux", name: "Fin de soirée à 2 h du matin", risk: 14, cost: 0, fun: -10 },
+];
+const MEETINGS = [
+  { id: "golfe", w: 3, title: "Un investisseur du Golfe", text: "Il a adoré les danseuses et propose un co-investissement.", apply: s => { const amt = Math.round((1.5 + Math.random() * 3) * 1e6); s.cash += amt; return `+${money(amt)} d'apport en cash.`; } },
+  { id: "archi", w: 2, title: "Un architecte star", text: "Il reprend vos chantiers en main.", apply: s => { s.builds.forEach(b => b.done = Math.min(b.months, b.done + 2)); return s.builds.length ? "Tous vos chantiers avancent de 2 mois." : "Pas de chantier en cours, mais il vous fera un prix : prochain projet 10 % moins cher."; }, after: s => { if (!s.builds.length) s.projDiscount = 0.10; } },
+  { id: "banque", w: 2, title: "Le directeur d'une grande banque", text: "Entre deux verres de thé, il revoit vos conditions.", apply: s => { s.rate = Math.max(0.0025, s.rate - 0.001); return `Taux d'emprunt ramené à ${pct(s.rate)} par mois.`; } },
+  { id: "foot", w: 2, title: "Un joueur de la sélection nationale", text: "Il poste une story (floutée) depuis votre terrasse.", apply: s => { s.rep = Math.min(100, s.rep + 8); return "+8 de réputation."; } },
+  { id: "foncier", w: 2, title: "Un grand propriétaire foncier", text: "Il vous cède un terrain à prix d'ami.", apply: s => { s.projDiscount = 0.18; return "Prochain projet de promotion 18 % moins cher."; } },
+  { id: "deco", w: 2, title: "Une influenceuse déco", text: "Elle met vos riads à l'honneur.", apply: s => { s.tourBoost = 6; return "Loyers touristiques +15 % pendant 6 mois."; } },
+  { id: "notaire", w: 1, title: "Un notaire très bien informé", text: "Il connaît toutes les ventes avant tout le monde.", apply: s => { s.dealsBoost = 3; return "Plus de bonnes affaires au marché pendant 3 mois."; } },
+];
+
+// ---------- Utilitaires ----------
+const $ = sel => document.querySelector(sel);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const grp = n => String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+function money(n) {
+  const sign = n < 0 ? "−" : "";
+  const a = Math.abs(n);
+  if (a >= 1e6) return sign + (a / 1e6).toFixed(a >= 1e8 ? 0 : 1).replace(".", ",") + " M DH";
+  return sign + grp(a) + " DH";
+}
+const pct = x => (x * 100).toFixed(2).replace(".", ",") + " %";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let uid = 1;
+const newId = () => "p" + (uid++) + "_" + Math.floor(Math.random() * 1e6);
+
+// ---------- État ----------
+function freshState() {
+  const idx = {}; Object.keys(CITIES).forEach(c => idx[c] = 1);
+  const s = {
+    month: 0, year: 2027, cash: 2500000, debt: 0, rate: 0.005,
+    rep: 15, company: "Zachary Développement",
+    idx, costIdx: 1, props: [], builds: [], offers: [],
+    competitors: COMPETITORS.map(c => ({ ...c })),
+    log: [], partyThisMonth: false, projDiscount: 0, tourBoost: 0, dealsBoost: 0,
+    neg: 0, won: false, over: false, mreBonus: false, beSkip: false, heat: 0,
+  };
+  s.props.push(mkProp("appart", "Bruxelles", 3200000, "Appartement à Ixelles", 0.0045));
+  s.props.push(mkProp("appart", "Liège", 2300000, "Maison mitoyenne à Liège", 0.0042));
+  s.props.push(mkProp("appart", "Anvers", 1700000, "Studio à Anvers", 0.0046));
+  s.props.push(mkProp("appart", "Casablanca", 1100000, "Appartement à Maârif"));
+  const riad = mkProp("riad", "Marrakech", 1900000, "Petit riad dans la médina de Marrakech");
+  riad.neighbors = 0.9; s.props.push(riad);
+  genOffers(s);
+  s.log.unshift({ t: dateStr(s), c: "", m: "Bienvenue Zachary. Il te reste 3 biens en Belgique, un premier appart à Casa et un petit riad en médina (parfait pour recevoir, mais les voisins ont l'oreille fine). Objectif : devenir le promoteur n° 1 du Maroc." });
+  return s;
+}
+function mkProp(type, city, value, label, yieldOverride) {
+  const T = TYPES[type] || PROJECTS[type];
+  return { id: newId(), type, city, base: value, label: label || `${T.name} à ${city}`, yield: yieldOverride || T.yield, reno: false, venue: !!T.venue, neighbors: T.neighbors || 0 };
+}
+const dateStr = s => `${MONTHS[s.month]} ${s.year}`;
+
+let S;
+const KEY = "zachary-immo-empire-v1";
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function load() { try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+
+// ---------- Calculs ----------
+const repMult = () => 0.85 + S.rep / 300;
+function propValue(p) { return p.base * S.idx[p.city] * (p.reno ? 1.15 : 1); }
+function propRent(p) {
+  let r = propValue(p) * p.yield * repMult();
+  const tourist = ["riad", "residence"].includes(p.type);
+  if (tourist) r *= CITIES[p.city].tour * (S.tourBoost > 0 ? 1.15 : 1);
+  if (S.mreBonus && CITIES[p.city].country === "MA") r *= 1.25;
+  if (S.beSkip && CITIES[p.city].country === "BE" && p === S.props.find(q => CITIES[q.city].country === "BE")) r = 0;
+  return r;
+}
+const upkeep = p => propValue(p) * 0.0012;
+const portfolioValue = () => S.props.reduce((a, p) => a + propValue(p), 0);
+const buildsValue = () => S.builds.reduce((a, b) => a + b.paid, 0);
+const netWorth = () => S.cash + portfolioValue() + buildsValue() - S.debt;
+const loanCap = () => Math.max(0, Math.floor((portfolioValue() * 0.6 + buildsValue() * 0.4 - S.debt) / 500000) * 500000);
+function monthlyFlow() {
+  const rent = S.props.reduce((a, p) => a + propRent(p), 0);
+  const up = S.props.reduce((a, p) => a + upkeep(p), 0);
+  const interest = S.debt * S.rate;
+  const staff = 15000 + S.props.length * 2500;
+  const buildPay = S.builds.reduce((a, b) => a + (b.done < b.months ? b.cost * 0.6 / b.months : 0), 0);
+  return { rent, up, interest, staff, buildPay, net: rent - up - interest - staff - buildPay };
+}
+function ranking() {
+  const rows = S.competitors.map(c => ({ name: c.name, worth: c.worth, me: false }));
+  rows.push({ name: S.company, worth: netWorth(), me: true });
+  rows.sort((a, b) => b.worth - a.worth);
+  return rows;
+}
+const myRank = () => ranking().findIndex(r => r.me) + 1;
+
+function genOffers(s) {
+  s.offers = [];
+  const n = 6 + (s.dealsBoost > 0 ? 3 : 0);
+  for (let i = 0; i < n; i++) {
+    const type = pick(["appart", "appart", "riad", "villa", "villa", "local"]);
+    const T = TYPES[type];
+    const city = pick(T.cities || MA_CITIES);
+    const fair = T.base * CITIES[city].mult * rnd(0.85, 1.25);
+    const dealChance = s.dealsBoost > 0 ? 0.5 : 0.25;
+    const disc = Math.random() < dealChance ? rnd(0.72, 0.88) : rnd(0.95, 1.1);
+    const flavor = {
+      appart: ["avec vue mer", "proche tramway", "au dernier étage", "rénové", "en centre-ville"],
+      riad: ["dans la médina", "avec patio et fontaine", "avec terrasse panoramique", "à restaurer"],
+      villa: ["avec piscine", "dans la Palmeraie", "en bord de golf", "isolée, jardin d'oliviers"],
+      local: ["sur boulevard passant", "en pied d'immeuble", "près du souk"],
+    }[type];
+    const label = `${T.name} ${pick(flavor)} à ${city}`;
+    const isolated = /Palmeraie|isolée/.test(label);
+    s.offers.push({ id: newId(), type, city, label, fair: Math.round(fair / S_idx(s, city)), price: Math.round(fair * disc / 1000) * 1000, deal: disc < 0.9, neighbors: type === "villa" ? (isolated ? 0.15 : 0.4) : T.neighbors });
+  }
+}
+function S_idx(s, city) { return s.idx[city] || 1; }
+
+// ---------- Actions ----------
+function addLog(m, c = "") { S.log.unshift({ t: dateStr(S), m, c }); if (S.log.length > 120) S.log.length = 120; }
+let toastTimer;
+function toast(m) {
+  let t = $(".toast"); if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+  t.textContent = m; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2600);
+}
+
+function buyOffer(id) {
+  const o = S.offers.find(x => x.id === id); if (!o) return;
+  const fees = o.price * 0.06;
+  if (S.cash < o.price + fees) return toast("Pas assez de cash. Pense à emprunter à la banque.");
+  S.cash -= o.price + fees;
+  const p = mkProp(o.type, o.city, o.fair, o.label);
+  p.neighbors = o.neighbors;
+  S.props.push(p);
+  S.offers = S.offers.filter(x => x.id !== id);
+  addLog(`Achat : ${o.label} pour ${money(o.price)} (+ ${money(fees)} de frais de notaire et d'enregistrement).`, "good");
+  toast("Bien acheté"); commit();
+}
+function sellProp(id) {
+  const p = S.props.find(x => x.id === id); if (!p) return;
+  const price = propValue(p) * (0.9 + S.rep / 1000);
+  S.cash += price; S.props = S.props.filter(x => x.id !== id);
+  addLog(`Vente : ${p.label} pour ${money(price)}.`);
+  toast("Bien vendu"); commit();
+}
+function renoProp(id) {
+  const p = S.props.find(x => x.id === id); if (!p || p.reno) return;
+  const cost = propValue(p) * 0.08;
+  if (S.cash < cost) return toast("Pas assez de cash pour rénover.");
+  S.cash -= cost; p.reno = true;
+  addLog(`Rénovation : ${p.label} (${money(cost)}). Valeur +15 %.`, "good");
+  toast("Rénovation faite"); commit();
+}
+function startProject(type, city) {
+  const P = PROJECTS[type];
+  const cost = P.cost * CITIES[city].mult * S.costIdx * (1 - S.projDiscount);
+  if (S.rep < P.rep) return toast(`Réputation ${P.rep} requise.`);
+  const upfront = cost * 0.4;
+  if (S.cash < upfront) return toast(`Il faut ${money(upfront)} d'apport (40 % du projet).`);
+  S.cash -= upfront;
+  S.builds.push({ id: newId(), type, city, cost, paid: upfront, done: 0, months: P.months, value: P.value * CITIES[city].mult });
+  if (S.projDiscount) addLog(`Remise de ${Math.round(S.projDiscount * 100)} % appliquée grâce à tes contacts.`, "party");
+  S.projDiscount = 0;
+  addLog(`Lancement : ${P.name} à ${city}, budget ${money(cost)}, livraison dans ${P.months} mois.`, "good");
+  toast("Chantier lancé"); commit();
+}
+function borrow(n) {
+  if (n > loanCap()) return toast("La banque refuse : garanties insuffisantes.");
+  S.debt += n; S.cash += n; addLog(`Emprunt de ${money(n)} à ${pct(S.rate)} par mois.`); commit();
+}
+function repay(n) {
+  n = Math.min(n, S.debt, S.cash); if (n <= 0) return;
+  S.debt -= n; S.cash -= n; addLog(`Remboursement de ${money(n)}.`); commit();
+}
+
+function nextMonth() {
+  if (S.over) return;
+  const f = monthlyFlow();
+  S.cash += f.net;
+  // chantiers
+  const delivered = [];
+  S.builds.forEach(b => { if (b.done < b.months) { b.paid += b.cost * 0.6 / b.months; b.done++; } if (b.done >= b.months) delivered.push(b); });
+  delivered.forEach(b => {
+    const P = PROJECTS[b.type];
+    const p = mkProp(b.type, b.city, b.value / S.idx[b.city], `${P.name} à ${b.city}`);
+    S.props.push(p);
+    addLog(`Livraison : ${P.name} à ${b.city}, valeur ${money(propValue(p))}. Réputation +6.`, "good");
+    S.rep = Math.min(100, S.rep + 6);
+  });
+  S.builds = S.builds.filter(b => b.done < b.months);
+  // marché
+  Object.keys(S.idx).forEach(c => {
+    const drift = CITIES[c].country === "MA" ? rnd(-0.004, 0.012) : rnd(-0.006, 0.006);
+    S.idx[c] = clamp(S.idx[c] * (1 + drift), 0.6, 3);
+  });
+  S.costIdx = clamp(S.costIdx * (1 + rnd(-0.003, 0.006)), 0.8, 1.6);
+  // concurrents
+  S.competitors.forEach(c => { c.worth *= 1 + c.g + rnd(-0.008, 0.008); });
+  // compteurs
+  S.mreBonus = false; S.beSkip = false;
+  if (S.tourBoost > 0) S.tourBoost--;
+  if (S.dealsBoost > 0) S.dealsBoost--;
+  S.heat = Math.max(0, S.heat - 1);
+  S.rep = clamp(S.rep + (S.rep < 40 ? 0.5 : 0), 0, 100);
+  S.partyThisMonth = false;
+  // calendrier
+  S.month++; if (S.month > 11) { S.month = 0; S.year++; }
+  addLog(`Bilan du mois : loyers ${money(f.rent)}, charges ${money(f.up + f.staff)}, intérêts ${money(f.interest)}, chantiers ${money(f.buildPay)}. Solde ${money(f.net)}.`, f.net >= 0 ? "" : "bad");
+  // événement
+  if (Math.random() < 0.45) randomEvent();
+  if (S.month === 6) { S.mreBonus = true; addLog("Juillet : la diaspora (MRE) rentre pour l'été. Loyers au Maroc +25 % ce mois-ci.", "good"); }
+  genOffers(S);
+  // faillite
+  if (S.cash < 0) {
+    S.neg++;
+    addLog(`Trésorerie négative (${money(S.cash)}). Emprunte, vends ou rembourse vite : ${3 - S.neg} mois avant la faillite.`, "bad");
+    if (S.neg >= 3) { S.over = true; commit(); return showModal("Faillite", `<p>Trois mois de trésorerie négative : les banques saisissent tout. ${esc(S.company)} est liquidée en ${dateStr(S)}.</p><p>Patrimoine final : <b>${money(netWorth())}</b>.</p>`, "bad", [["Recommencer", "restart"]]); }
+  } else S.neg = 0;
+  // victoire
+  if (!S.won && myRank() === 1) {
+    S.won = true; S.rep = Math.min(100, S.rep + 10);
+    addLog("Tu es le promoteur n° 1 du Maroc !", "party");
+    commit();
+    return showModal("N° 1 du Maroc", `<p>${dateStr(S)} : ${esc(S.company)} dépasse tous les concurrents avec un patrimoine net de <b>${money(netWorth())}</b>.</p><p>Zachary, la presse économique t'appelle désormais « le roi du béton ». Tu peux continuer à jouer pour creuser l'écart.</p>`, "", [["Continuer", "close"]]);
+  }
+  commit();
+}
+
+function randomEvent() {
+  const ev = pick([
+    () => { ["Casablanca","Rabat","Tanger"].forEach(c => S.idx[c] *= 1.07); addLog("Coupe du Monde 2030 : nouveaux chantiers de stades annoncés. Casablanca, Rabat et Tanger +7 %.", "good"); },
+    () => { S.idx["Marrakech"] *= 1.09; addLog("Record de touristes à Marrakech. Prix +9 %.", "good"); },
+    () => { S.idx["Dakhla"] *= 1.12; addLog("Le kitesurf à Dakhla fait le buzz. Prix +12 %.", "good"); },
+    () => { S.idx["Tanger"] *= 1.06; addLog("Le port de Tanger Med bat un record de trafic. Tanger +6 %.", "good"); },
+    () => { S.idx["Agadir"] *= 1.06; S.idx["Essaouira"] *= 1.05; addLog("Nouvelles lignes aériennes low-cost vers le sud. Agadir et Essaouira montent.", "good"); },
+    () => { S.rate += 0.0008; addLog(`La banque centrale relève ses taux. Ton taux passe à ${pct(S.rate)} par mois.`, "bad"); },
+    () => { S.costIdx *= 1.08; addLog("Flambée du ciment et de l'acier : coûts de construction +8 %.", "bad"); },
+    () => { if (S.builds.length) { const b = pick(S.builds); b.months += 2; addLog(`Permis bloqué à la commune : ${PROJECTS[b.type].name} à ${b.city} prend 2 mois de retard.`, "bad"); } else { S.rep += 2; addLog("Article flatteur dans un magazine immobilier. Réputation +2.", "good"); } },
+    () => { S.beSkip = true; addLog("Un locataire belge paie en retard : un loyer belge perdu ce mois-ci.", "bad"); },
+    () => { const r = S.props.filter(p => p.type === "riad"); if (r.length) { const p = pick(r); S.cash -= 45000; addLog(`Fuite d'eau dans le ${p.label}. Réparation : 45'000 DH.`, "bad"); } else { S.cash -= 20000; addLog("Contrôle fiscal de routine : 20'000 DH de régularisation.", "bad"); } },
+    () => { Object.keys(S.idx).forEach(c => { if (CITIES[c].country === "BE") S.idx[c] *= 0.97; }); addLog("Marché belge en berne : biens en Belgique −3 %. Peut-être le moment de vendre ?", "bad"); },
+    () => { S.competitors.sort((a,b)=>b.worth-a.worth)[0].worth *= 0.93; addLog("Le leader du marché essuie un scandale de malfaçons. Sa valeur chute de 7 %.", "good"); },
+    () => { const c = pick(S.competitors); c.worth *= 1.08; addLog(`${c.name} décroche un gros marché public. +8 % pour eux.`, "bad"); },
+  ]);
+  ev();
+}
+
+// ---------- Soirées ----------
+let partyDraft = { venue: null, shows: new Set(["ventre"]), covers: new Set(["secu"]), guests: 40 };
+function partyCalc() {
+  const venue = S.props.find(p => p.id === partyDraft.venue);
+  const shows = SHOWS.filter(x => partyDraft.shows.has(x.id));
+  const covers = COVERS.filter(x => partyDraft.covers.has(x.id));
+  const g = partyDraft.guests;
+  const fun = clamp(shows.reduce((a, x) => a + x.fun, 0) * 0.8 + Math.sqrt(g) * 3 + covers.reduce((a, x) => a + (x.fun || 0), 0), 0, 100);
+  const noise = shows.reduce((a, x) => a + x.noise + x.vis, 0) + g * 0.35;
+  const neighbors = venue ? venue.neighbors : 0.5;
+  const risk = clamp(noise * (0.4 + neighbors) - covers.reduce((a, x) => a + x.risk, 0) + S.heat * 6, 3, 92);
+  const cost = shows.reduce((a, x) => a + x.cost, 0) + covers.reduce((a, x) => a + x.cost, 0) + g * 1500;
+  return { venue, fun, risk, cost, g };
+}
+function throwParty() {
+  const c = partyCalc();
+  if (!c.venue) return toast("Il faut un riad ou une villa au Maroc pour recevoir.");
+  if (S.partyThisMonth) return toast("Une soirée par mois, Zachary. Il faut récupérer.");
+  if (S.cash < c.cost) return toast("Pas assez de cash pour cette soirée.");
+  S.cash -= c.cost; S.partyThisMonth = true;
+  const roll = Math.random() * 100;
+  const lines = [];
+  let cls = "", title;
+  if (roll < c.risk) {
+    // grillé
+    const sev = roll < c.risk * 0.35 ? 3 : roll < c.risk * 0.7 ? 2 : 1;
+    S.heat += sev;
+    if (sev === 3) {
+      title = "Grillé : la soirée fait le tour des réseaux";
+      const loss = 18; S.rep = Math.max(0, S.rep - loss);
+      const leader = S.competitors.sort((a,b)=>b.worth-a.worth)[0]; leader.worth *= 1.03;
+      lines.push(`Un voisin a filmé depuis sa terrasse. La vidéo circule sur les groupes WhatsApp du quartier et un site people s'en empare.`, `Réputation −${loss}. ${leader.name} en profite pour rafler un client.`);
+    } else if (sev === 2) {
+      title = "Grillé : la police passe pour tapage nocturne";
+      const fine = 100000; S.cash -= fine; S.rep = Math.max(0, S.rep - 10);
+      lines.push(`À 1 h du matin, deux agents sonnent à la porte du ${c.venue.label}. Musique coupée.`, `Amende et arrangements : ${money(fine)}. Réputation −10.`);
+    } else {
+      title = "Grillé : plainte du voisinage";
+      const fine = 40000; S.cash -= fine; S.rep = Math.max(0, S.rep - 5);
+      lines.push(`Le voisin d'en face a porté plainte auprès du syndic et du moqaddem (le représentant de l'autorité du quartier).`, `Dédommagements : ${money(fine)}. Réputation −5.`);
+    }
+    cls = "bad";
+    addLog(`Soirée au ${c.venue.label} : ${title.toLowerCase()}.`, "bad");
+  } else {
+    title = c.fun > 60 ? "Soirée mémorable, et personne n'a rien vu" : "Belle soirée, discrète";
+    const gain = Math.round(c.fun / 12);
+    S.rep = Math.min(100, S.rep + gain);
+    lines.push(`Les invités repartent ravis au petit matin. Réputation +${gain}.`);
+    // rencontres
+    const nMeet = c.fun > 70 ? 2 : c.fun > 35 ? 1 : (Math.random() < 0.4 ? 1 : 0);
+    const used = new Set();
+    for (let i = 0; i < nMeet; i++) {
+      const pool = MEETINGS.filter(m => !used.has(m.id));
+      const tot = pool.reduce((a, m) => a + m.w, 0); let r = Math.random() * tot;
+      const m = pool.find(m => (r -= m.w) < 0) || pool[0]; used.add(m.id);
+      const res = m.apply(S); if (m.after) m.after(S);
+      lines.push(`<b>Rencontre : ${m.title}.</b> ${m.text} ${res}`);
+    }
+    if (!nMeet) lines.push("Pas de rencontre décisive cette fois.");
+    cls = "";
+    addLog(`Soirée au ${c.venue.label} : ${title.toLowerCase()}. ${lines.slice(1).map(l => l.replace(/<[^>]+>/g, "")).join(" ")}`, "party");
+  }
+  commit();
+  showModal(title, `<p class="muted">${esc(c.venue.label)} · ${c.g} invités · ${money(c.cost)}</p>${lines.map(l => `<p>${l}</p>`).join("")}`, cls, [["Fermer", "close"]]);
+}
+
+// ---------- Rendu ----------
+let tab = "portfolio";
+const TABS = [["portfolio", "Portefeuille"], ["market", "Marché"], ["build", "Promotion"], ["party", "Soirées"], ["bank", "Banque"], ["rank", "Classement"], ["log", "Journal"]];
+
+function renderStats() {
+  const f = monthlyFlow();
+  const nw = netWorth();
+  const r = myRank();
+  $("#stats").innerHTML = [
+    ["Date", dateStr(S), ""],
+    ["Trésorerie", money(S.cash), S.cash < 0 ? "neg" : ""],
+    ["Solde mensuel", (f.net >= 0 ? "+" : "") + money(f.net), f.net >= 0 ? "pos" : "neg"],
+    ["Patrimoine net", money(nw), "gold"],
+    ["Rang au Maroc", `${r}e sur ${S.competitors.length + 1}`.replace(/^1e/, "1er"), r === 1 ? "gold" : ""],
+  ].map(([k, v, c]) => `<div class="stat"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`).join("") +
+  `<div class="stat"><div class="k">Réputation</div><div class="v">${Math.round(S.rep)} / 100</div><div class="repbar"><i style="width:${S.rep}%"></i></div></div>`;
+}
+
+function renderTabs() {
+  $("#tabs").innerHTML = TABS.map(([id, n]) => `<button class="tab" role="tab" aria-selected="${tab === id}" data-tab="${id}">${n}</button>`).join("");
+}
+
+function propCard(p) {
+  const be = CITIES[p.city].country === "BE";
+  return `<div class="card">
+    <div><span class="chip ${be ? "be" : ""}">${be ? "Belgique" : "Maroc"} · ${p.city}</span> ${p.venue && !be ? '<span class="chip venue">Lieu de soirée</span>' : ""}</div>
+    <h3>${esc(p.label)}</h3>
+    <div class="row"><span>Valeur</span><span>${money(propValue(p))}</span></div>
+    <div class="row"><span>Loyer mensuel</span><span>${money(propRent(p))}</span></div>
+    <div class="row"><span>Entretien</span><span>${money(upkeep(p))}</span></div>
+    <div class="actions">
+      <button class="btn small" data-act="reno" data-id="${p.id}" ${p.reno ? "disabled" : ""}>${p.reno ? "Rénové" : `Rénover (${money(propValue(p) * 0.08)})`}</button>
+      <button class="btn small" data-act="sell" data-id="${p.id}">Vendre</button>
+    </div></div>`;
+}
+
+function renderView() {
+  const v = $("#view");
+  if (tab === "portfolio") {
+    const f = monthlyFlow();
+    v.innerHTML = `
+      <p class="muted">${S.props.length} biens · valeur ${money(portfolioValue())} · loyers ${money(f.rent)} par mois</p>
+      ${S.builds.length ? `<h2>Chantiers en cours</h2><div class="grid">${S.builds.map(b => `<div class="card">
+        <span class="chip">${b.city}</span><h3>${PROJECTS[b.type].name}</h3>
+        <div class="row"><span>Avancement</span><span>${b.done} / ${b.months} mois</span></div>
+        <div class="progress"><i style="width:${b.done / b.months * 100}%"></i></div>
+        <div class="row"><span>Valeur à livraison</span><span>${money(b.value * S.idx[b.city])}</span></div>
+        <div class="row"><span>Déjà investi</span><span>${money(b.paid)}</span></div></div>`).join("")}</div>` : ""}
+      <h2>Biens</h2>
+      <div class="grid">${S.props.map(propCard).join("") || '<p class="muted">Aucun bien. Va au marché.</p>'}</div>`;
+  } else if (tab === "market") {
+    v.innerHTML = `
+      <p class="muted">Annonces du mois. Frais d'acquisition : 6 % en plus du prix. Les annonces marquées « bonne affaire » sont sous le prix du marché.</p>
+      <div class="grid">${S.offers.map(o => {
+        const val = o.fair * S.idx[o.city];
+        return `<div class="card">
+          <div><span class="chip">${o.city}</span> ${TYPES[o.type].venue ? '<span class="chip venue">Lieu de soirée</span>' : ""} ${o.deal ? '<span class="chip deal">Bonne affaire</span>' : ""}</div>
+          <h3>${esc(o.label)}</h3>
+          <div class="row"><span>Prix demandé</span><span>${money(o.price)}</span></div>
+          <div class="row"><span>Valeur estimée</span><span>${money(val)}</span></div>
+          <div class="row"><span>Loyer estimé</span><span>${money(val * TYPES[o.type].yield * repMult() * (o.type === "riad" ? CITIES[o.city].tour : 1))}</span></div>
+          ${TYPES[o.type].venue ? `<div class="row"><span>Voisinage</span><span>${o.neighbors > 0.6 ? "Très proche (médina)" : o.neighbors > 0.3 ? "Modéré" : "Isolé"}</span></div>` : ""}
+          <div class="actions"><button class="btn small primary" data-act="buy" data-id="${o.id}">Acheter (${money(o.price * 1.06)})</button></div></div>`;
+      }).join("") || '<p class="muted">Plus d\'annonces ce mois-ci.</p>'}</div>`;
+  } else if (tab === "build") {
+    const city = buildCity;
+    v.innerHTML = `
+      <p class="muted">Un projet demande 40 % d'apport, le reste se paie chaque mois pendant le chantier. À la livraison, le bien vaut bien plus que son coût : c'est là que se fait la fortune.${S.projDiscount ? ` <b style="color:var(--mint)">Remise de ${Math.round(S.projDiscount * 100)} % sur ton prochain projet.</b>` : ""}</p>
+      <p><label for="bcity">Ville : </label><select id="bcity">${MA_CITIES.map(c => `<option ${c === city ? "selected" : ""}>${c}</option>`).join("")}</select>
+      <span class="muted"> · indice des prix ${S.idx[city].toFixed(2).replace(".", ",")} · coût construction ×${S.costIdx.toFixed(2).replace(".", ",")}</span></p>
+      <div class="grid">${Object.entries(PROJECTS).map(([k, P]) => {
+        const ok = !P.cities || P.cities.includes(city);
+        const cost = P.cost * CITIES[city].mult * S.costIdx * (1 - S.projDiscount);
+        const val = P.value * CITIES[city].mult * S.idx[city];
+        const locked = S.rep < P.rep;
+        return `<div class="card">
+          <h3>${P.name}</h3>
+          ${ok ? `<div class="row"><span>Budget total</span><span>${money(cost)}</span></div>
+          <div class="row"><span>Apport (40 %)</span><span>${money(cost * 0.4)}</span></div>
+          <div class="row"><span>Durée</span><span>${P.months} mois</span></div>
+          <div class="row"><span>Valeur à livraison</span><span>${money(val)}</span></div>
+          <div class="row"><span>Plus-value</span><span style="color:var(--mint)">+${money(val - cost)}</span></div>` : `<p class="muted">Possible uniquement à : ${P.cities.join(", ")}.</p>`}
+          <div class="row"><span>Réputation requise</span><span style="color:${locked ? "var(--rose)" : "var(--mint)"}">${P.rep}</span></div>
+          <div class="actions"><button class="btn small primary" data-act="project" data-type="${k}" ${!ok || locked ? "disabled" : ""}>${locked ? "Réputation insuffisante" : "Lancer"}</button></div></div>`;
+      }).join("")}</div>`;
+  } else if (tab === "party") {
+    renderParty(v);
+  } else if (tab === "bank") {
+    const cap = loanCap();
+    v.innerHTML = `<div class="panel">
+      <h2 style="margin-top:0">Banque</h2>
+      <div class="row"><p>Dette actuelle : <b>${money(S.debt)}</b> · taux ${pct(S.rate)} par mois (≈ ${(S.rate * 1200).toFixed(1).replace(".", ",")} % par an) · intérêts ${money(S.debt * S.rate)} par mois</p></div>
+      <p>Capacité d'emprunt restante : <b>${money(cap)}</b> <span class="muted">(60 % de la valeur des biens et 40 % des chantiers, moins la dette)</span></p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">
+        ${[1e6, 5e6, 20e6].map(n => `<button class="btn" data-act="borrow" data-n="${n}" ${n > cap ? "disabled" : ""}>Emprunter ${money(n)}</button>`).join("")}
+        <button class="btn" data-act="borrow" data-n="${cap}" ${cap <= 0 ? "disabled" : ""}>Tout le possible</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        ${[1e6, 5e6].map(n => `<button class="btn" data-act="repay" data-n="${n}" ${S.debt <= 0 ? "disabled" : ""}>Rembourser ${money(n)}</button>`).join("")}
+        <button class="btn" data-act="repay" data-n="${S.debt}" ${S.debt <= 0 ? "disabled" : ""}>Tout rembourser</button>
+      </div></div>`;
+  } else if (tab === "rank") {
+    const rows = ranking();
+    v.innerHTML = `<p class="muted">Classement des promoteurs par patrimoine net (biens + chantiers + cash − dettes). Les concurrents sont fictifs.</p>
+      <div class="tablewrap"><table><thead><tr><th>Rang</th><th>Promoteur</th><th class="num">Patrimoine net</th></tr></thead><tbody>
+      ${rows.map((r, i) => `<tr class="${r.me ? "me" : ""}"><td>${i + 1}</td><td>${esc(r.name)}</td><td class="num">${money(r.worth)}</td></tr>`).join("")}
+      </tbody></table></div>
+      ${myRank() > 1 ? `<p class="muted">Écart avec le n° 1 : ${money(rows[0].worth - netWorth())}.</p>` : `<p style="color:var(--saffron)">Tu es n° 1. Garde ta place.</p>`}
+      <p style="margin-top:24px"><button class="btn" data-act="askrestart">Recommencer une partie</button></p>`;
+  } else if (tab === "log") {
+    v.innerHTML = `<ul class="log">${S.log.map(l => `<li class="${l.c}"><span class="m">${l.t}</span>${esc(l.m)}</li>`).join("")}</ul>`;
+  }
+}
+let buildCity = "Casablanca";
+
+function renderParty(v) {
+  const venues = S.props.filter(p => p.venue && CITIES[p.city].country === "MA");
+  if (!partyDraft.venue || !venues.find(p => p.id === partyDraft.venue)) partyDraft.venue = venues[0] ? venues[0].id : null;
+  if (!venues.length) {
+    v.innerHTML = `<div class="panel"><h2 style="margin-top:0">Soirées privées</h2>
+      <p>Pour organiser des soirées, il te faut un <b>riad</b> ou une <b>villa</b> au Maroc. Un riad en médina a du charme mais les voisins sont collés aux murs. Une villa isolée dans la Palmeraie est bien plus discrète.</p>
+      <p>Les soirées font monter ta réputation et peuvent déboucher sur des rencontres utiles : investisseurs, banquiers, propriétaires fonciers. Mais si le voisinage te grille, c'est l'amende, la police ou le scandale.</p>
+      <button class="btn" data-tab="market">Voir le marché</button></div>`;
+    return;
+  }
+  const c = partyCalc();
+  const riskCol = c.risk < 25 ? "var(--mint)" : c.risk < 50 ? "var(--saffron)" : "var(--rose)";
+  v.innerHTML = `<div class="cols">
+    <div class="panel">
+      <h2 style="margin-top:0">Organiser une soirée</h2>
+      <p><label for="pvenue">Lieu : </label><select id="pvenue">${venues.map(p => `<option value="${p.id}" ${p.id === partyDraft.venue ? "selected" : ""}>${esc(p.label)}</option>`).join("")}</select></p>
+      <p class="muted">Voisinage : ${c.venue.neighbors > 0.6 ? "très proche, murs mitoyens" : c.venue.neighbors > 0.3 ? "modéré" : "isolé, peu de voisins"}.</p>
+      <p><label for="pguests">Invités : <b>${partyDraft.guests}</b></label><input type="range" id="pguests" min="10" max="150" step="5" value="${partyDraft.guests}"></p>
+      <h3 style="margin-top:14px">Animations</h3>
+      ${SHOWS.map(x => `<label class="opt"><input type="checkbox" data-show="${x.id}" ${partyDraft.shows.has(x.id) ? "checked" : ""}><span class="t">${x.name}<br><span class="muted">ambiance +${x.fun} · bruit ${x.noise + x.vis}</span></span><span class="p">${money(x.cost)}</span></label>`).join("")}
+      <h3 style="margin-top:14px">Discrétion</h3>
+      ${COVERS.map(x => `<label class="opt"><input type="checkbox" data-cover="${x.id}" ${partyDraft.covers.has(x.id) ? "checked" : ""}><span class="t">${x.name}<br><span class="muted">risque −${x.risk}${x.fun ? ` · ambiance ${x.fun}` : ""}</span></span><span class="p">${x.cost ? money(x.cost) : "gratuit"}</span></label>`).join("")}
+    </div>
+    <div class="panel" style="align-self:start">
+      <h2 style="margin-top:0">Pronostic</h2>
+      <p>Ambiance : <b>${Math.round(c.fun)} / 100</b></p>
+      <div class="meter"><i style="width:${c.fun}%;background:var(--saffron)"></i></div>
+      <p style="margin-top:12px">Risque de se faire griller : <b style="color:${riskCol}">${Math.round(c.risk)} %</b></p>
+      <div class="meter"><i style="width:${c.risk}%;background:${riskCol}"></i></div>
+      ${S.heat > 0 ? `<p class="muted">Le quartier se méfie encore de ta dernière soirée (risque +${S.heat * 6}).</p>` : ""}
+      <p style="margin-top:12px">Coût total : <b>${money(c.cost)}</b> <span class="muted">(dont ${money(c.g * 1500)} de traiteur et boissons)</span></p>
+      <p class="muted">Plus l'ambiance est haute, plus tu fais de rencontres utiles (jusqu'à 2). Plus le risque est haut, plus le voisinage risque de te dénoncer.</p>
+      <button class="btn party" data-act="party" ${S.partyThisMonth ? "disabled" : ""} style="width:100%;padding:12px">${S.partyThisMonth ? "Déjà une soirée ce mois-ci" : "Lancer la soirée"}</button>
+    </div></div>`;
+}
+
+function render() { renderStats(); renderTabs(); renderView(); $("#coname").value = S.company; $("#nextBtn").disabled = S.over; }
+function commit() { save(); render(); }
+
+function showModal(title, html, cls, buttons) {
+  $("#modalRoot").innerHTML = `<div class="modal-bg"><div class="modal ${cls}" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${esc(title)}</h2>${html}
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">${buttons.map(([l, a]) => `<button class="btn ${a === "close" ? "primary" : ""}" data-modal="${a}">${l}</button>`).join("")}</div></div></div>`;
+  const b = $("#modalRoot .modal button:last-child"); if (b) b.focus();
+}
+
+// ---------- Événements ----------
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tab],[data-act],[data-modal]"); if (!t) return;
+  if (t.dataset.tab) { tab = t.dataset.tab; render(); return; }
+  if (t.dataset.modal) {
+    const a = t.dataset.modal; $("#modalRoot").innerHTML = "";
+    if (a === "restart") { S = freshState(); tab = "portfolio"; commit(); }
+    return;
+  }
+  const id = t.dataset.id;
+  switch (t.dataset.act) {
+    case "buy": buyOffer(id); break;
+    case "sell": sellProp(id); break;
+    case "reno": renoProp(id); break;
+    case "project": startProject(t.dataset.type, buildCity); break;
+    case "borrow": borrow(+t.dataset.n); break;
+    case "repay": repay(+t.dataset.n); break;
+    case "party": throwParty(); break;
+    case "askrestart": showModal("Recommencer ?", "<p>La partie en cours sera perdue.</p>", "bad", [["Annuler", "close"], ["Recommencer", "restart"]]); break;
+  }
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "bcity") { buildCity = t.value; renderView(); }
+  else if (t.id === "pvenue") { partyDraft.venue = t.value; renderView(); }
+  else if (t.dataset.show) { t.checked ? partyDraft.shows.add(t.dataset.show) : partyDraft.shows.delete(t.dataset.show); renderView(); }
+  else if (t.dataset.cover) { t.checked ? partyDraft.covers.add(t.dataset.cover) : partyDraft.covers.delete(t.dataset.cover); renderView(); }
+  else if (t.id === "coname") { S.company = t.value.trim() || "Zachary Développement"; commit(); }
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "pguests") { partyDraft.guests = +e.target.value; renderView(); const r = $("#pguests"); if (r) r.focus(); }
+});
+$("#nextBtn").addEventListener("click", nextMonth);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#modalRoot").innerHTML) $("#modalRoot").innerHTML = ""; });
+
+// ---------- Démarrage ----------
+function start(data) {
+  S = (data && data.S) || load() || freshState();
+  render();
+}
+window.claude?.hot?.snapshot?.(() => ({ S }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
