@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>La Boucle</title>
+<style>
+:root{--bg:#0a0c13;--ink:#f3efe6;--dim:#9aa0b4;--amber:#f2b544;--cyan:#5fd4c8;--red:#ff7a6b;--line:#2a2f42}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif}
+#bg{position:absolute;inset:0}
+.scene{position:absolute;inset:0;padding:120px 160px;display:flex;flex-direction:column;justify-content:center;opacity:0}
+.el{opacity:0;will-change:transform,opacity}
+.kicker{font-size:30px;letter-spacing:.32em;text-transform:uppercase;color:var(--amber);font-weight:600;margin-bottom:34px}
+.h1{font-family:'Inter Display','Inter';font-size:118px;font-weight:700;line-height:1.02;letter-spacing:-.02em}
+.h2{font-family:'Inter Display','Inter';font-size:78px;font-weight:700;line-height:1.08;letter-spacing:-.015em}
+.p{font-size:44px;line-height:1.35;color:var(--dim);max-width:1500px;margin-top:30px}
+.quote{font-size:66px;line-height:1.25;font-style:italic;font-weight:300;max-width:1550px}
+.who{font-size:34px;color:var(--amber);margin-top:40px}
+.src{position:absolute;left:160px;bottom:70px;font-size:24px;color:#6b7186}
+.am{color:var(--amber)}.cy{color:var(--cyan)}.rd{color:var(--red)}
+.big{font-family:'Inter Display','Inter';font-size:300px;font-weight:800;line-height:1;color:var(--amber);letter-spacing:-.04em}
+.row{display:flex;gap:50px;margin-top:50px}
+.card{flex:1;border:2px solid var(--line);border-radius:18px;padding:40px 38px;background:#10131d}
+.card h3{font-size:44px;margin-bottom:18px}
+.card p{font-size:31px;line-height:1.35;color:var(--dim)}
+.card .sig{margin-top:22px;font-size:26px;color:#c9cbd6;border-top:1px solid var(--line);padding-top:18px}
+.news{display:flex;gap:40px;align-items:flex-start;margin-top:44px}
+.date{flex:0 0 260px;font-size:34px;font-weight:700;color:var(--cyan)}
+.news p{font-size:40px;line-height:1.3}
+.news small{display:block;font-size:24px;color:#6b7186;margin-top:8px}
+.tag{display:inline-block;font-size:24px;border:1px solid var(--amber);color:var(--amber);border-radius:99px;padding:6px 18px;margin-top:40px;letter-spacing:.08em}
+canvas.fig{position:absolute;right:120px;top:150px}
+.bar{position:absolute;left:0;bottom:0;height:6px;background:var(--amber)}
+</style></head><body>
+<canvas id="bg" width="1920" height="1080"></canvas>
+
+<!-- 1. Titre -->
+<section class="scene" data-s="0" data-e="7">
+  <div class="kicker el" data-d="0.3">Décembre 2026</div>
+  <div class="h1 el" data-d="0.8">L'IA a commencé<br>à se construire <span class="am">elle-même.</span></div>
+  <div class="p el" data-d="2.2">Ce qui a été mesuré, ce que ça peut changer,<br>et la question que presque personne ne pose.</div>
+</section>
+
+<!-- 2. I. J. Good -->
+<section class="scene" data-s="7" data-e="16">
+  <div class="kicker el" data-d="0.2">1965</div>
+  <div class="quote el" data-d="0.6">« La première machine ultra-intelligente sera la <span class="am">dernière invention</span> dont l'homme aura besoin. »</div>
+  <div class="who el" data-d="2.6">I. J. Good, mathématicien</div>
+  <div class="p el" data-d="4.2">Pendant 60 ans, c'était une théorie.</div>
+</section>
+
+<!-- 3. La boucle RSI -->
+<section class="scene" data-s="16" data-e="27" style="padding-right:900px">
+  <div class="kicker el" data-d="0.2">Le RSI</div>
+  <div class="h2 el" data-d="0.5">Auto-amélioration<br><span class="cy">récursive.</span></div>
+  <div class="p el" data-d="1.8">Une IA aide à créer une IA un peu meilleure. Qui aide à créer la suivante, plus vite. Et ainsi de suite.</div>
+  <div class="p el" data-d="5" style="color:var(--ink)">Aujourd'hui, cette boucle <span class="am">commence à se mesurer.</span></div>
+  <canvas class="fig el" id="loop" width="860" height="760" data-d="0.4" style="top:160px;right:60px"></canvas>
+</section>
+
+<!-- 4. METR -->
+<section class="scene" data-s="27" data-e="39" style="padding-right:960px">
+  <div class="kicker el" data-d="0.2">METR · 5 novembre 2026</div>
+  <div class="big el" data-d="0.7">×1,9</div>
+  <div class="p el" data-d="1.8" style="color:var(--ink)">Vitesse de progrès des modèles d'Anthropic depuis octobre 2025.</div>
+  <div class="p el" data-d="3.2">Fourchette : 1,5 à 2,8. Selon METR, l'usage de l'IA dans la recherche explique <span class="am">probablement la majorité</span> de cette accélération.</div>
+  <canvas class="fig el" id="curve" width="780" height="620" data-d="0.4" style="top:230px"></canvas>
+  <div class="src el" data-d="1">Source : metr.org, « Independent Assessment of AI R&amp;D Acceleration at Anthropic », 5 nov. 2026 · courbe à droite : schéma illustratif</div>
+</section>
+
+<!-- 5. Nouvelles -->
+<section class="scene" data-s="39" data-e="51">
+  <div class="kicker el" data-d="0.2">Ces dernières semaines</div>
+  <div class="h2 el" data-d="0.5">Les labos le disent <span class="am">ouvertement.</span></div>
+  <div class="news el" data-d="1.6"><div class="date">13 oct.<br>18 nov.</div><p>Google DeepMind sort quatre modèles Gemini 4. Selon son directeur technique, cité par le Financial Times, l'auto-amélioration y a contribué.<small>AI Magazine, nov. 2026</small></p></div>
+  <div class="news el" data-d="4.2"><div class="date">23 nov.</div><p>Alexandr Wang (Meta) : une IA en auto-amélioration récursive sans limite serait probablement <span class="rd">impossible à contrôler.</span><small>Al Jazeera, 23 nov. 2026</small></p></div>
+</section>
+
+<!-- 6. Nuances -->
+<section class="scene" data-s="51" data-e="60">
+  <div class="kicker el" data-d="0.2">Nuances honnêtes</div>
+  <div class="h2 el" data-d="0.5">La boucle tourne.<br><span class="dim" style="color:var(--dim)">Lentement, et avec beaucoup d'humains dedans.</span></div>
+  <div class="row">
+    <div class="card el" data-d="1.8"><h3 class="cy">Assistée</h3><p>L'IA aide les chercheurs. Elle ne mène pas encore la recherche seule.</p></div>
+    <div class="card el" data-d="2.6"><h3 class="cy">Caviardée</h3><p>Anthropic a masqué une grande partie des preuves dans la version publique.</p></div>
+    <div class="card el" data-d="3.4"><h3 class="cy">Un seul labo</h3><p>Le rapport ne dit rien, à lui seul, des autres entreprises.</p></div>
+  </div>
+</section>
+
+<!-- 7. Scénarios -->
+<section class="scene" data-s="60" data-e="76">
+  <div class="kicker el" data-d="0.2">D'ici 2028 · trois scénarios</div>
+  <div class="h2 el" data-d="0.5">Personne ne sait. Mais on peut <span class="am">surveiller les signes.</span></div>
+  <div class="row">
+    <div class="card el" data-d="2"><h3 class="rd">L'emballement</h3><p>Les IA font une part croissante de la recherche. Des systèmes dépassent les meilleurs experts dans la plupart des domaines.</p><div class="sig">Signe : une nouvelle accélération mesurée en 2027.</div></div>
+    <div class="card el" data-d="4.5"><h3 class="cy">Le mur</h3><p>Calcul, énergie, données, tests dans le monde réel : la boucle bute sur ses goulots.</p><div class="sig">Signe : le rythme retombe malgré l'aide de l'IA.</div></div>
+    <div class="card el" data-d="7"><h3 class="am">Entre les deux</h3><p>Très rapide dans le code et la recherche. Bien plus lent pour le logement, la santé, l'énergie.</p><div class="sig">Le plus probable à mes yeux. C'est un jugement, pas un fait.</div></div>
+  </div>
+</section>
+
+<!-- 8. Contrôle -->
+<section class="scene" data-s="76" data-e="85">
+  <div class="kicker el" data-d="0.2">Dans les trois cas</div>
+  <div class="h1 el" data-d="0.6">Qui contrôle<br><span class="am">la boucle ?</span></div>
+  <div class="p el" data-d="2.4">Quelques entreprises, et les États qui travaillent avec elles. Plus la boucle accélère, plus ce pouvoir se concentre.</div>
+  <div class="p el" data-d="4.6" style="color:var(--ink)">Une IA alignée ne suffit pas. <span class="cy">Alignée sur qui ?</span></div>
+</section>
+
+<!-- 9. Pourquoi -->
+<section class="scene" data-s="85" data-e="99">
+  <div class="kicker el" data-d="0.2">La vraie question</div>
+  <div class="h2 el" data-d="0.5">Tout le monde parle du <span class="dim" style="color:var(--dim)">comment.</span></div>
+  <div class="p el" data-d="1.8">Comment aller plus vite. Comment gagner la course. Comment contrôler une superintelligence.</div>
+  <div class="h2 el" data-d="4.2" style="margin-top:50px">Presque personne ne parle du <span class="am">pourquoi.</span></div>
+  <div class="p el" data-d="6.8">Si le comment devient gratuit, il reste une question qu'aucune machine ne tranchera à notre place : <span style="color:var(--ink)">pour quoi faire ?</span></div>
+  <div class="p el" data-d="9.6" style="font-size:34px;border-left:4px solid var(--amber);padding-left:26px">Keynes, 1930 : le vrai problème de nos petits-enfants sera de savoir quoi faire de leur liberté.</div>
+</section>
+
+<!-- 10. Question -->
+<section class="scene" data-s="99" data-e="107" style="align-items:center;text-align:center">
+  <div class="quote el" data-d="0.5" style="font-style:normal;font-weight:600">Si demain l'IA faisait tout votre travail,<br>que feriez-vous de vos journées ?</div>
+  <div class="h2 el am" data-d="3" style="margin-top:50px">Vraiment.</div>
+</section>
+
+<!-- 11. Sources -->
+<section class="scene" data-s="107" data-e="114">
+  <div class="kicker el" data-d="0.2">Sources</div>
+  <div class="p el" data-d="0.5" style="color:var(--ink);font-size:36px">METR, Independent Assessment of AI R&amp;D Acceleration at Anthropic, 5 nov. 2026<br>Al Jazeera, Meta AI chief on superintelligence, 23 nov. 2026<br>AI Magazine, Google DeepMind et le RSI, nov. 2026<br>I. J. Good, 1965 · J. M. Keynes, 1930</div>
+  <div class="p el" data-d="1.6" style="font-size:32px">Les scénarios sont une interprétation, pas des faits. Faits vérifiés le 1er décembre 2026.</div>
+</section>
+
+<div class="bar" id="bar"></div>
+
+<script>
+const TOTAL=114;
+const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
+const scenes=[...document.querySelectorAll('.scene')].map(s=>({el:s,s:+s.dataset.s,e:+s.dataset.e,items:[...s.querySelectorAll('.el')].map(e=>({el:e,d:+e.dataset.d}))}));
+const bg=document.getElementById('bg').getContext('2d');
+const pts=[...Array(90)].map((_,i)=>{const r=Math.sin(i*12.9898)*43758.5453;const f=r-Math.floor(r);const r2=Math.sin(i*78.233)*12345.678;const g=r2-Math.floor(r2);return{x:f*1920,y:g*1080,v:.2+g*.6,s:1+f*2}});
+function drawBg(t){
+  bg.fillStyle='#0a0c13';bg.fillRect(0,0,1920,1080);
+  const gr=bg.createRadialGradient(1500,300,50,1500,300,1100);gr.addColorStop(0,'rgba(242,181,68,0.09)');gr.addColorStop(1,'rgba(10,12,19,0)');bg.fillStyle=gr;bg.fillRect(0,0,1920,1080);
+  const g2=bg.createRadialGradient(300,900,50,300,900,900);g2.addColorStop(0,'rgba(95,212,200,0.07)');g2.addColorStop(1,'rgba(10,12,19,0)');bg.fillStyle=g2;bg.fillRect(0,0,1920,1080);
+  for(const p of pts){const y=(p.y-t*p.v*12+1080*10)%1080;bg.fillStyle=`rgba(243,239,230,${.08+p.v*.15})`;bg.beginPath();bg.arc(p.x,y,p.s,0,7);bg.fill();}
+}
+function drawLoop(lt){
+  const c=document.getElementById('loop').getContext('2d');c.clearRect(0,0,860,760);
+  const cx=430,cy=380,R=250;
+  c.strokeStyle='#2a2f42';c.lineWidth=3;c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();
+  const labels=['écrit du code','lance des expériences','analyse les résultats','crée le modèle suivant'];
+  c.font='600 25px Inter';c.textAlign='center';
+  labels.forEach((l,i)=>{const a=-Math.PI/2+i*Math.PI/2;const x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;
+    c.fillStyle='#10131d';c.beginPath();c.arc(x,y,16,0,7);c.fill();c.strokeStyle=i==3?'#f2b544':'#5fd4c8';c.lineWidth=4;c.stroke();
+    c.fillStyle=i==3?'#f2b544':'#c9cbd6';const ly=i==0?y-34:i==2?y+50:y+54;c.fillText(l,x,ly);});
+  const k=0.22,phase=(Math.exp(k*lt)-1)/k*0.25; const a=-Math.PI/2+phase*2*Math.PI;
+  for(let j=0;j<28;j++){const aa=a-j*0.04*(1+phase*0.3);c.fillStyle=`rgba(242,181,68,${(1-j/28)*.9})`;c.beginPath();c.arc(cx+Math.cos(aa)*R,cy+Math.sin(aa)*R,11-j*.3,0,7);c.fill();}
+  const gen=Math.floor(phase)+1;
+  c.fillStyle='#9aa0b4';c.font='500 28px Inter';c.fillText('génération',cx,cy-30);
+  c.fillStyle='#f3efe6';c.font='800 120px Inter';c.fillText(gen,cx,cy+80);
+}
+function drawCurve(lt){
+  const c=document.getElementById('curve').getContext('2d');c.clearRect(0,0,780,620);
+  const L=60,B=540,Wd=680,Ht=470,yr=Wd/4;
+  c.strokeStyle='#2a2f42';c.lineWidth=2;c.beginPath();c.moveTo(L,40);c.lineTo(L,B);c.lineTo(L+Wd,B);c.stroke();
+  c.fillStyle='#6b7186';c.font='22px Inter';c.textAlign='center';
+  ['2023','2024','2025','2026','2027'].forEach((y,i)=>c.fillText(y,L+i*yr,B+36));
+  c.save();c.translate(30,B-Ht/2);c.rotate(-Math.PI/2);c.fillText('capacités',0,0);c.restore();
+  const xk=L+2.75*yr,s0=0.32,s1=0.32*1.9,xEnd=L+3.9*yr;
+  const f=x=>x<=xk?B-30-(x-L)*s0:B-30-(xk-L)*s0-(x-xk)*s1;
+  const prog=ease(lt/5);const xe=L+prog*(xEnd-L);
+  if(xe>xk){c.setLineDash([10,10]);c.strokeStyle='#5fd4c8';c.lineWidth=3;c.beginPath();c.moveTo(xk,f(xk));c.lineTo(xEnd,f(xk)-(xEnd-xk)*s0);c.stroke();c.setLineDash([]);}
+  c.strokeStyle='#f2b544';c.lineWidth=6;c.beginPath();for(let x=L;x<=xe;x+=4){x==L?c.moveTo(x,f(x)):c.lineTo(x,f(x));}c.stroke();
+  if(xe>xk){c.fillStyle='#f3efe6';c.beginPath();c.arc(xk,f(xk),9,0,7);c.fill();c.font='600 24px Inter';c.textAlign='left';c.fillText('oct. 2025',xk+18,f(xk)+34);}
+  if(lt>4){c.globalAlpha=ease((lt-4)/1);c.textAlign='right';c.font='600 26px Inter';c.fillStyle='#5fd4c8';c.fillText('ancien rythme',xEnd+20,f(xk)-(xEnd-xk)*s0+62);c.fillStyle='#f2b544';c.fillText('nouveau rythme ×1,9',xEnd-20,f(xEnd)-20);c.globalAlpha=1;}
+}
+function setTime(t){
+  drawBg(t);
+  for(const sc of scenes){
+    const on=t>=sc.s&&t<sc.e;sc.el.style.opacity=on?1:0;if(!on)continue;
+    const lt=t-sc.s,out=sc.e-t;
+    for(const it of sc.items){const k=ease((lt-it.d)/0.8);const o=Math.min(k,ease(out/0.6));it.el.style.opacity=o;it.el.style.transform=`translateY(${(1-k)*36}px)`;}
+    if(sc.s==16)drawLoop(lt);
+    if(sc.s==27)drawCurve(lt-0.4);
+  }
+  document.getElementById('bar').style.width=(t/TOTAL*100)+'%';
+}
+window.setTime=setTime;window.TOTAL=TOTAL;setTime(0);
+</script>
+</body></html>
